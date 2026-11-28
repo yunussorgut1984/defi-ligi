@@ -166,7 +166,7 @@ Yönetici tüm kuralların üstündedir; hiçbir lig kuralı (10 sıra sınırı
 - **Maç yönetimi:** skor gir, düzenle, sil; itirazları karara bağla; hükmen sonuç ver veya geri al.
 - **Ceza yönetimi:** 6.5 kapsamındaki 10 sıra cezalarını onayla / reddet; elle ceza ver.
 - **Geri alma:** herhangi bir sıra değişikliğini `rank_history` üzerinden geri al.
-- **Rol yönetimi:** istenen sayıda kullanıcıyı yönetici yap / yöneticilikten çıkar. **Tüm yöneticiler eşit ve sınırsız yetkilidir.** İlk yönetici proje sahibinin hesabıdır. Son kalan yöneticinin yetkisi kaldırılamaz. Yönetici aynı zamanda ligde oynayan bir oyuncu olabilir (durum `aktif`, sırası var) veya yalnızca yönetici olabilir (durum `yonetici`, sırası yok).
+- **Rol yönetimi:** istenen sayıda kullanıcıyı yönetici yap / yöneticilikten çıkar. **Tüm yöneticiler eşit ve sınırsız yetkilidir.** İlk yönetici proje sahibinin hesabıdır ve **kurucu yöneticidir** (`is_founder`): diğer yöneticiler kurucunun yöneticiliğini kaldıramaz ve hesabını silemez; bunun dışında kurucuya da her işlemi (sıra taşıma, kırmızı vb.) yapabilirler. Proje sahibi ligde oyuncu olarak da oynar. Son kalan yöneticinin yetkisi kaldırılamaz. Yönetici aynı zamanda ligde oynayan bir oyuncu olabilir (durum `aktif`, sırası var) veya yalnızca yönetici olabilir (durum `yonetici`, sırası yok).
 - **Lig ayarları:** cevap saati (10:00), 4 gün süresi, 10 sıra sınırı gibi değerleri değiştir; ligi duraklat / devam ettir.
 
 ### 7.3 Yönetici işlemlerinde korunan teknik kurallar

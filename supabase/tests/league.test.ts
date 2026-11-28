@@ -165,6 +165,18 @@ describe('Kural 2 + 5: teklif ve sıra değişimi', () => {
     await expect(rpc(db, `select public.admin_set_role($1, 'player')`, [P(1).playerId])).rejects.toThrow('last_admin');
   });
 
+  it('kurucu yöneticinin yetkisi kaldırılamaz ve hesabı silinemez; diğer işlemler serbest', async () => {
+    await db.query(`update public.players set is_founder = true where id = $1`, [L.admin.playerId]);
+    await asAdmin(`select public.admin_set_role($1, 'admin')`, [P(1).playerId]);
+    await actAs(db, P(1).userId);
+    await expect(rpc(db, `select public.admin_set_role($1, 'player')`, [L.admin.playerId])).rejects.toThrow('founder_protected');
+    await expect(rpc(db, `select public.admin_delete_player($1)`, [L.admin.playerId])).rejects.toThrow('founder_protected');
+    await rpc(db, `select public.admin_move_player($1, 1)`, [P(30).playerId]);
+    expect(await rankOf(db, P(30).playerId)).toBe(1);
+    // Kurucu başka yöneticinin yetkisini kaldırabilir
+    await asAdmin(`select public.admin_set_role($1, 'player')`, [P(1).playerId]);
+  });
+
   it('skoru giren onaylayamaz; itirazda yönetici karar verir', async () => {
     const id = await challenge(25, 18);
     await respond(18, id, true);
