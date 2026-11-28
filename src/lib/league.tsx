@@ -4,6 +4,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, type LeagueSettings, type PlayerState } from '@/rules';
+import { useAuth } from './auth';
 import { supabase } from './supabase';
 import { OPEN_CHALLENGE, type Absence, type Challenge, type Player, type Settings } from './types';
 
@@ -48,7 +49,17 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
+  // Veriler yalnızca giriş yapmış kullanıcıya açık (RLS): oturum değişince baştan yükle ve aboneliği yenile.
+  const userId = useAuth().session?.user.id ?? null;
+
   useEffect(() => {
+    if (!userId) {
+      setPlayers([]);
+      setOpen([]);
+      setLocks(new Map());
+      setAbsences([]);
+      return;
+    }
     reload();
     const schedule = () => {
       if (timer.current) clearTimeout(timer.current);
@@ -68,7 +79,7 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
       clearInterval(interval);
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [reload]);
+  }, [reload, userId]);
 
   const value = useMemo<LeagueState>(() => {
     const ladder = players.filter((p) => p.rank !== null).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));

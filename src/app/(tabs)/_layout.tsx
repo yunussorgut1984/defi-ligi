@@ -29,7 +29,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="siralama"
         options={{
           title: 'Sıralama',
           tabBarIcon: ({ color, size }) => <Ionicons name="trophy" color={color as string} size={size} />,

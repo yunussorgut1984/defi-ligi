@@ -1,10 +1,17 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Loading, theme } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { LeagueProvider } from '@/lib/league';
 import { RANKED } from '@/lib/types';
+
+// Web önizlemesi: sayfa dilini Türkçe işaretle (tarayıcının otomatik çevirisi metinleri bozuyordu).
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  document.documentElement.lang = 'tr';
+  document.documentElement.setAttribute('translate', 'no');
+}
 
 function RootNavigator() {
   const { session, me, loading } = useAuth();
@@ -37,6 +44,8 @@ function RootNavigator() {
         <Stack.Screen name="skor/[id]" options={{ title: 'Skor Gir', presentation: 'modal' }} />
       </Stack.Protected>
 
+      {/* Açılış yönlendirmesi (index.tsx) ve her durumda erişilebilen metin. */}
+      <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="kvkk" options={{ title: 'Aydınlatma Metni' }} />
     </Stack>
   );
