@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canEnterRed, canExitRed, canStartVacation, shouldApplyWeeklyRedDrop } from '../absence';
+import { canEnterRed, canExitRed, canScheduleVacation, vacationStartDecision, shouldApplyWeeklyRedDrop } from '../absence';
 import { canChallenge, canReject, eligibleTargets, type PlayerState } from '../challenge';
 import { DEFAULT_SETTINGS as S } from '../settings';
 import { istanbulDate } from '../time';
@@ -64,13 +64,36 @@ describe('Kural 6.7: tatil ve kırmızı', () => {
     }
   });
   it('sezonda 2 tatil hakkı', () => {
-    expect(canStartVacation(player(10), 0, NOW, S).ok).toBe(true);
-    expect(canStartVacation(player(10), 1, NOW, S).ok).toBe(true);
-    expect(canStartVacation(player(10), 2, NOW, S)).toMatchObject({ ok: false, code: 'no_rights' });
+    expect(canScheduleVacation(player(10), 0, false, NOW, NOW, S).ok).toBe(true);
+    expect(canScheduleVacation(player(10), 1, false, NOW, NOW, S).ok).toBe(true);
+    expect(canScheduleVacation(player(10), 2, false, NOW, NOW, S)).toMatchObject({ ok: false, code: 'no_rights' });
   });
-  it('açık teklifi varken tatile/kırmızıya geçilemez', () => {
-    expect(canStartVacation(player(10, { hasOpenChallenge: true }), 0, NOW, S).ok).toBe(false);
+  it('açık teklifi varken kırmızıya geçilemez', () => {
     expect(canEnterRed(player(10, { hasOpenChallenge: true }), NOW, S).ok).toBe(false);
+  });
+  it('tatil ileri tarihe planlanabilir; geçmiş gün, sezon dışı ve ikinci plan olmaz', () => {
+    const dec15 = istanbulDate(2026, 12, 15);
+    expect(canScheduleVacation(player(10), 0, false, dec15, NOW, S).ok).toBe(true);
+    expect(canScheduleVacation(player(10, { hasOpenChallenge: true }), 0, false, dec15, NOW, S).ok).toBe(true);
+    expect(canScheduleVacation(player(10), 0, false, istanbulDate(2026, 12, 1), NOW, S)).toMatchObject({ code: 'past_date' });
+    expect(canScheduleVacation(player(10), 0, false, istanbulDate(2027, 7, 5), NOW, S)).toMatchObject({ code: 'off_season' });
+    expect(canScheduleVacation(player(10), 1, true, dec15, NOW, S)).toMatchObject({ code: 'already_planned' });
+  });
+  it('tatil günü gelince açık maç yoksa başlar, varsa ertelenir', () => {
+    const dec15 = istanbulDate(2026, 12, 15);
+    expect(vacationStartDecision(dec15, false, istanbulDate(2026, 12, 14, 23, 0), S)).toEqual({ action: 'wait' });
+    expect(vacationStartDecision(dec15, true, istanbulDate(2026, 12, 15, 0, 1), S)).toEqual({ action: 'delay' });
+    const started = vacationStartDecision(dec15, false, istanbulDate(2026, 12, 15, 0, 1), S);
+    expect(started.action).toBe('start');
+    if (started.action === 'start') expect(started.endsAt).toEqual(istanbulDate(2026, 12, 19, 23, 59, 59, 999));
+    // Maç 17 Aralık'ta bitti → tatil o an başlar, 21 Aralık 23:59'da biter
+    const late = vacationStartDecision(dec15, false, istanbulDate(2026, 12, 17, 20, 0), S);
+    if (late.action === 'start') expect(late.endsAt).toEqual(istanbulDate(2026, 12, 21, 23, 59, 59, 999));
+    expect(late.action).toBe('start');
+  });
+  it('ertelenmiş tatildeki oyuncuya teklif yapılamaz, o da gönderemez', () => {
+    expect(code(canChallenge(player(45), player(40, { vacationDelayed: true }), NOW, S))).toBe('defender_vacation');
+    expect(code(canChallenge(player(45, { vacationDelayed: true }), player(40), NOW, S))).toBe('challenger_vacation');
   });
   it('kırmızıya girip çıkmak serbest (onay yok)', () => {
     expect(canEnterRed(player(10), NOW, S).ok).toBe(true);
@@ -84,7 +107,7 @@ describe('Kural 6.8: sezon arası', () => {
   const JULY = istanbulDate(2027, 7, 15, 12, 0);
   it('teklif, tatil ve kırmızıya giriş yapılamaz; Pazar düşüşü çalışmaz', () => {
     expect(code(canChallenge(player(45), player(40), JULY, S))).toBe('window_closed');
-    expect(canStartVacation(player(10), 0, JULY, S).ok).toBe(false);
+    expect(canScheduleVacation(player(10), 0, false, JULY, JULY, S).ok).toBe(false);
     expect(canEnterRed(player(10), JULY, S).ok).toBe(false);
     expect(shouldApplyWeeklyRedDrop(JULY, S)).toBe(false);
     expect(shouldApplyWeeklyRedDrop(NOW, S)).toBe(true);

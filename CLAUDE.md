@@ -98,7 +98,11 @@ Oyuncular üst sıralardaki oyunculara meydan okur (teklif), maç yapar, skor gi
 - **Lig yılı Kasım'da başlar, Haziran'da biter** (= sezon). Haklar her Kasım'da sezon başında yenilenir. Kullanılmayan hak devretmez.
 - Tatil her zaman **tam 5 gün** olarak kullanılır (daha kısa/uzun seçilemez). Oyuncu yalnızca başlangıç gününü seçer; bitiş otomatik = başlangıç + 4 gün, 23:59 (Europe/Istanbul).
 - Tatilde **sıra korunur**.
-- **Yönetici onayı gerekmez:** oyuncu tatili uygulamadan kendisi başlatır, hemen geçerli olur (hakkı varsa ve açık teklifi/maçı yoksa).
+- **Yönetici onayı gerekmez:** oyuncu tatili uygulamadan kendisi girer (hakkı varsa).
+- **Başlangıç tarihini oyuncu seçer:** bugün veya ileri bir tarih (sezon içinde). İleri tarihli tatil planlandığı an 1 hak kullanılmış sayılır; başlangıca kadar oyuncu `aktif` kalır. Oyuncu planlanmış tatili başlamadan iptal edebilir (hak geri gelir).
+- **Tatil başlangıcında açık teklif/maç varsa tatil ertelenir:** maç sonuçlandığı an başlar; bitiş = gerçek başlangıç günü + 4 gün, 23:59 (yine 5 gün).
+  - Erteleme sırasında oyuncu yeni teklif **alamaz ve gönderemez** (sonsuz erteleme olmaması için).
+  - Başlangıç gününe kadar oyuncu normal şekilde teklif alıp gönderebilir.
 - 5 gün bitince oyuncu otomatik `aktif` olur ve yeniden teklif alabilir.
 
 **Kırmızı (sıra kaybıyla)**

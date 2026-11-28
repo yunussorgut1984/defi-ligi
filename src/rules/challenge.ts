@@ -16,6 +16,8 @@ export interface PlayerState {
   hasOpenChallenge: boolean;
   /** Maç sonrası bekleme bitişi (Kural 6.6); yoksa null. */
   waitingUntil: Date | null;
+  /** Tatil başlangıç günü geldi ama açık maç nedeniyle ertelendi (Kural 6.7). */
+  vacationDelayed?: boolean;
 }
 
 export type RuleCheck = { ok: true } | { ok: false; code: string; message: string };
@@ -41,6 +43,9 @@ export function canChallenge(
     return fail('challenger_inactive', 'Teklif yapabilmek için aktif oyuncu olmalısınız.');
   }
   if (challenger.hasOpenChallenge) return fail('challenger_busy', 'Zaten açık bir teklifiniz var.');
+  if (challenger.vacationDelayed) {
+    return fail('challenger_vacation', 'Tatiliniz başlamak üzere; yeni teklif gönderemezsiniz.');
+  }
   if (isInWaitingPeriod(challenger, now)) {
     return fail('challenger_waiting', 'Maç sonrası bekleme süresindesiniz; ertesi gün 10:00\'a kadar teklif gönderemezsiniz.');
   }
@@ -48,6 +53,7 @@ export function canChallenge(
     return fail('defender_unavailable', 'Bu oyuncu şu an teklif alamaz (tatilde, kırmızıda veya pasif).');
   }
   if (defender.hasOpenChallenge) return fail('defender_busy', 'Bu oyuncunun açık bir teklifi var.');
+  if (defender.vacationDelayed) return fail('defender_vacation', 'Bu oyuncu tatile çıkmak üzere.');
 
   const diff = challenger.rank - defender.rank;
   if (diff < 1) return fail('not_above', 'Yalnızca sizden yukarıdaki oyunculara teklif yapabilirsiniz.');
