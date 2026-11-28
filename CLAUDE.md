@@ -217,24 +217,25 @@ Sınırsız yetki, verinin bozulmasına izin vermek anlamına gelmez:
 - `src/rules/` — saf TypeScript lig kuralları (UI ve veritabanından bağımsız). Testleri `src/rules/__tests__/`.
 - `npm test` — kural testleri (Vitest). `npm run typecheck` — TypeScript kontrolü. İkisi de geçmeden iş bitmiş sayılmaz.
 - Saat hesapları `src/rules/time.ts` üzerinden yapılır (Türkiye sabit UTC+3); `new Date().getHours()` gibi cihaz saat dilimine bağlı kod yazılmaz.
+- `supabase/migrations/` — veritabanı şeması ve kural fonksiyonları (RPC). Kurallar hem `src/rules/` hem SQL'de vardır; **ikisi birlikte değiştirilir**.
+- `supabase/tests/` — veritabanı kural testleri (PGlite, gömülü Postgres; Docker gerekmez). `npm test` ile birlikte çalışır.
+- Ortamlar: `defi-test` (bağlı proje) ve `defi-canli`; proje ref'leri ve veritabanı şifreleri `.env` içinde (gizli, Git'e eklenmez).
+- Migration yükleme: önce `npx supabase db push --remote --dry-run`, sonra `--yes` ile test ortamına. **Canlıya yalnızca kullanıcı onayıyla.**
+- `npx supabase db advisors --remote`: tek beklenen uyarı `authenticated_security_definer_function_executable` (RPC'ler bilinçli olarak çağrılabilir; yetki kontrolü fonksiyon içinde).
 
 ## Geliştirme Kuralları
-- Sıralama değişikliği **istemcide değil**, sunucuda tek bir Postgres transaction'ı (`apply_match_result` fonksiyonu) içinde yapılır.
+- Sıralama değişikliği **istemcide değil**, sunucuda tek bir Postgres transaction'ı içinde (RPC fonksiyonları) yapılır; tablolar istemciye salt okunurdur.
 - Her sıra değişikliği `rank_history` tablosuna kaydedilir (kim, eski sıra, yeni sıra, maç, tarih).
 - Lig kuralları tek bir yerde tutulur: `src/rules/` (teklif uygunluğu, set skoru doğrulama, özel kurallar). Aynı kontroller sunucu tarafında da uygulanır.
 - Kural mantığı için birim testleri zorunludur (sıra kaydırma, 10 sıra sınırı, set skoru doğrulama).
 - Veritabanı erişimi Supabase RLS politikalarıyla korunur; oyuncu yalnızca kendi teklif/skorlarını oluşturabilir.
 
-## Veri Modeli (ilk hali)
-- `players` (id, ad, e-posta, telefon, rank [aktif değilse boş], durum: onay_bekliyor/aktif/reddedildi/pasif, rol, kayıt_tarihi, onaylayan_admin_id)
-- `challenges` (challenger_id, challenged_id, durum, oluşturma/son tarih)
-- `matches` (challenge_id, set skorları, kazanan_id, giren_id, onay_durumu)
-- `rank_history` (player_id, eski_rank, yeni_rank, match_id, tarih)
-- `admin_log` (admin_id, işlem_tipi, hedef_tablo, hedef_id, önceki_değer, yeni_değer, açıklama, tarih)
-- `league_settings` (cevap_saati, oynama_süresi_gün, teklif_sıra_sınırı, ceza_sıra, lig_durumu, tatil_hakkı_sayısı (2), tatil_gün (5), kırmızı_ilk_düşüş (10), kırmızı_haftalık_düşüş (2), sezon_başlangıç_ayı (Kasım), sezon_bitiş_ayı (Haziran), kurallar_metni)
-- `absences` (player_id, season_id, tip: tatil/kırmızı, başlangıç, bitiş [tatilde otomatik +5 gün, kırmızıda çıkışta dolar], başlatan: oyuncu/admin_id)
-- Oyuncu `durum` alanına `tatilde` ve `kırmızı` değerleri eklenir.
-- `match_schedules` (match_id, öneren_id, tarih_saat, kort, durum: önerildi/onaylandı/karşı_öneri)
-- `announcements` (admin_id, başlık, metin, hedef: herkes/seçili, tarih)
-- `seasons` (ad, başlangıç, bitiş, durum: aktif/arşiv) — maç ve sıra kayıtları sezona bağlanır
-- `consents` (player_id, metin_sürümü, onay_tarihi)
+## Veri Modeli
+Kaynak: `supabase/migrations/`. Mevcut tablolar:
+- `players` (full_name, status, role, rank [ligde değilse boş], waiting_until, vacation_delayed, user_id → auth.users) — giriş yapan herkes okur.
+- `player_contacts` (email, phone) — yalnızca kendisi ve yönetici; rakip telefonu `opponent_contact()` ile, yalnızca açık maçta.
+- `challenges` — teklif ve maç tek tabloda: durum, süreler (respond_by, play_by), `sets` (düz dizi: [teklif yapan, savunan, ...]), kazanan, sonuç tipi.
+- `open_challenge_locks` — oyuncu başına tek açık teklif (birincil anahtar = player_id).
+- `absences` (tatil / kırmızı), `rank_history`, `admin_log`, `consents`, `league_settings` (tek satır; tüm ayarlanabilir değerler).
+
+Ekranlarla birlikte eklenecek: `match_schedules` (maç planlama), `announcements` (duyurular), sezon arşivi, bildirim kuyruğu.
