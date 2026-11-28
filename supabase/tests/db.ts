@@ -27,6 +27,10 @@ const SUPABASE_STUB = `
   $$;
   grant usage on schema auth to anon, authenticated;
   grant execute on all functions in schema auth to anon, authenticated;
+  -- Supabase Auth kayıtları bu rolle yazar (süper kullanıcı değildir).
+  create role supabase_auth_admin nologin;
+  grant usage on schema auth to supabase_auth_admin;
+  grant all on auth.users to supabase_auth_admin;
 `;
 
 export type Db = PGlite;

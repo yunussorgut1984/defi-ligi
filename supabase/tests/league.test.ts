@@ -57,6 +57,19 @@ beforeEach(async () => {
 }, 60000);
 
 describe('7.0 kayıt ve yönetici onayı', () => {
+  // Not: PGlite, ertelenmiş tetikleyicinin (check_ladder) Supabase'deki yetki hatasını birebir üretmiyor.
+  // Gerçek doğrulama: test ortamında `node scripts/seed-test.mjs` ile kullanıcı oluşturmak (migration 001000).
+  it('Supabase Auth rolüyle kayıt çalışır (süper kullanıcı olmadan)', async () => {
+    await db.query(`set role supabase_auth_admin`);
+    try {
+      await db.query(`insert into auth.users (email, raw_user_meta_data) values ('rol@test.local', '{"full_name":"Rol Testi"}')`);
+    } finally {
+      await db.query(`reset role`);
+    }
+    const r = await db.query<{ status: string }>(`select status::text from public.players where full_name = 'Rol Testi'`);
+    expect(r.rows[0].status).toBe('onay_bekliyor');
+  });
+
   it('kayıt olan onay bekler, sıralamada yoktur; onaylanınca son sıraya eklenir', async () => {
     const n = await signUp(db, 'yeni@test.local', 'Yeni Oyuncu');
     expect(await statusOf(db, n.playerId)).toBe('onay_bekliyor');

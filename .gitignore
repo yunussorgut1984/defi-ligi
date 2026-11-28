@@ -51,3 +51,4 @@ yarn-error.*
 # supabase cli
 supabase/.temp/
 supabase/.branches/
+.secrets.env
