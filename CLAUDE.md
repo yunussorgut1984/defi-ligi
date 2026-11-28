@@ -33,6 +33,7 @@ Oyuncular üst sıralardaki oyunculara meydan okur (teklif), maç yapar, skor gi
 - Maçtaki oyunculardan biri skoru girer, **rakip onaylar**.
 - Sıralama yalnızca onaydan sonra değişir.
 - Rakip itiraz ederse maç `itirazlı` olur ve **yönetici** karar verir.
+- **Otomatik onay:** skor girildikten sonra rakip **ertesi gün saat 10:00'a kadar** onaylamaz veya itiraz etmezse skor otomatik onaylanır ve sıralama işlenir (`auto_confirmed`).
 
 ### 5. Sıralama Güncellemesi
 - **Alttaki (teklif yapan) kazanırsa:** üsttekinin sırasına yerleşir; aradaki oyuncular (üstteki dahil) birer sıra aşağı kayar.
@@ -165,7 +166,7 @@ Yönetici tüm kuralların üstündedir; hiçbir lig kuralı (10 sıra sınırı
 - **Maç yönetimi:** skor gir, düzenle, sil; itirazları karara bağla; hükmen sonuç ver veya geri al.
 - **Ceza yönetimi:** 6.5 kapsamındaki 10 sıra cezalarını onayla / reddet; elle ceza ver.
 - **Geri alma:** herhangi bir sıra değişikliğini `rank_history` üzerinden geri al.
-- **Rol yönetimi:** başka kullanıcıları yönetici yap / yöneticilikten çıkar.
+- **Rol yönetimi:** istenen sayıda kullanıcıyı yönetici yap / yöneticilikten çıkar. **Tüm yöneticiler eşit ve sınırsız yetkilidir.** İlk yönetici proje sahibinin hesabıdır. Son kalan yöneticinin yetkisi kaldırılamaz. Yönetici aynı zamanda ligde oynayan bir oyuncu olabilir (durum `aktif`, sırası var) veya yalnızca yönetici olabilir (durum `yonetici`, sırası yok).
 - **Lig ayarları:** cevap saati (10:00), 4 gün süresi, 10 sıra sınırı gibi değerleri değiştir; ligi duraklat / devam ettir.
 
 ### 7.3 Yönetici işlemlerinde korunan teknik kurallar

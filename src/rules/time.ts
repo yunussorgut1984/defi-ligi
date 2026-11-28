@@ -55,6 +55,11 @@ export function responseDeadline(sentAt: Date, s: LeagueSettings): Date {
   return dayAt(sentAt, 1, s.responseHour);
 }
 
+/** Kural 4: girilen skor ertesi gün 10:00'a kadar onaylanmazsa otomatik onaylanır. */
+export function scoreConfirmDeadline(scoreEnteredAt: Date, s: LeagueSettings): Date {
+  return dayAt(scoreEnteredAt, 1, s.responseHour);
+}
+
 /** Kural 6.5: kabul günü dahil `playDays` gün → son günün 23:59:59.999'u. */
 export function playDeadline(acceptedAt: Date, s: LeagueSettings): Date {
   return dayAt(acceptedAt, s.playDays - 1, 23, 59, 59, 999);

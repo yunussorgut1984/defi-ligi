@@ -130,6 +130,41 @@ describe('Kural 2 + 5: teklif ve sıra değişimi', () => {
     await expect(score(25, id, [6, 3, 3, 6])).rejects.toThrow('bad_score');
   });
 
+  it('skor ertesi gün 10:00\'a kadar onaylanmazsa otomatik onaylanır', async () => {
+    const id = await challenge(25, 18);
+    await respond(18, id, true);
+    await setNow(db, '2026-12-03 20:00');
+    await score(25, id, [6, 4, 6, 4]);
+    await setNow(db, '2026-12-04 09:59');
+    await tick();
+    expect((await challengeRow(db, id)).status).toBe('skor_onay_bekliyor');
+    await setNow(db, '2026-12-04 10:01');
+    await tick();
+    const c = await challengeRow(db, id);
+    expect(c.status).toBe('tamamlandi');
+    expect(c.auto_confirmed).toBe(true);
+    expect(await rankOf(db, P(25).playerId)).toBe(18);
+  });
+
+  it('itiraz edilen skor otomatik onaylanmaz', async () => {
+    const id = await challenge(25, 18);
+    await respond(18, id, true);
+    await score(25, id, [6, 4, 6, 4]);
+    await confirm(18, id, false);
+    await setNow(db, '2026-12-05 12:00');
+    await tick();
+    expect((await challengeRow(db, id)).status).toBe('itirazli');
+  });
+
+  it('birden fazla yönetici atanabilir; yeni yönetici de sınırsız yetkilidir; son yönetici kaldırılamaz', async () => {
+    await asAdmin(`select public.admin_set_role($1, 'admin')`, [P(1).playerId]);
+    await actAs(db, P(1).userId);
+    await rpc(db, `select public.admin_move_player($1, 1)`, [P(30).playerId]);
+    expect(await rankOf(db, P(30).playerId)).toBe(1);
+    await rpc(db, `select public.admin_set_role($1, 'player')`, [L.admin.playerId]);
+    await expect(rpc(db, `select public.admin_set_role($1, 'player')`, [P(1).playerId])).rejects.toThrow('last_admin');
+  });
+
   it('skoru giren onaylayamaz; itirazda yönetici karar verir', async () => {
     const id = await challenge(25, 18);
     await respond(18, id, true);
@@ -219,7 +254,7 @@ describe('Kural 6.5: 4 gün içinde oynanmalı', () => {
     await respond(10, id, true);
     await setNow(db, '2026-12-05 23:00');
     await score(15, id, [6, 2, 6, 2]);
-    await setNow(db, '2026-12-07 12:00');
+    await setNow(db, '2026-12-06 09:00'); // 4 gün doldu, otomatik onay saati (10:00) gelmedi
     await tick();
     expect((await challengeRow(db, id)).status).toBe('skor_onay_bekliyor');
     await confirm(10, id, true);
