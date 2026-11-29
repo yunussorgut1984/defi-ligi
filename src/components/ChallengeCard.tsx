@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
+import { MatchScheduler } from '@/components/MatchScheduler';
 import { Badge, Body, Button, Card, ErrorText, Title, theme, useConfirm } from '@/components/ui';
 import { call, errorMessage } from '@/lib/api';
 import { formatDateTime, formatSets, timeLeft } from '@/lib/format';
@@ -115,6 +116,7 @@ export function ChallengeCard({ challenge: c, me }: { challenge: Challenge; me: 
             hükmen mağlup sayılabilirsiniz.
           </Body>
           {contact}
+          <MatchScheduler challenge={c} me={me} />
           <Button title="Skor Gir" onPress={() => router.push({ pathname: '/skor/[id]', params: { id: c.id } })} />
         </>
       );

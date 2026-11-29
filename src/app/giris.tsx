@@ -39,6 +39,7 @@ export default function LoginScreen() {
           <Field label="Şifre" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" onSubmitEditing={signIn} />
           <ErrorText message={error} />
           <Button title="Giriş Yap" onPress={signIn} loading={busy} disabled={!email || !password} />
+          <Button variant="ghost" title="Şifremi unuttum" onPress={() => router.push('/sifremi-unuttum')} />
         </Card>
         <View style={{ alignItems: 'center', gap: 8 }}>
           <Body muted>Hesabınız yok mu?</Body>

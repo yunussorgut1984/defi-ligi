@@ -215,6 +215,7 @@ export default function ProfileScreen() {
         </Body>
       </Card>
 
+      <Button variant="secondary" title="Geçmiş sezonlar" onPress={() => router.push('/sezonlar')} />
       <Button variant="ghost" title="KVKK Aydınlatma Metni" onPress={() => router.push('/kvkk')} />
       <Button variant="secondary" title="Çıkış yap" onPress={signOut} />
       <Button
@@ -229,7 +230,9 @@ export default function ProfileScreen() {
           );
           if (ok)
             await run(async () => {
-              await call('delete_my_account');
+              // Oyuncu kaydı + giriş hesabı birlikte silinir (sunucu fonksiyonu: supabase/functions/delete-account)
+              const { error: fnError } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+              if (fnError) throw new Error('Hesap silinemedi. Lütfen tekrar deneyin veya lig yönetimine bildirin.');
               await signOut();
             });
         }}

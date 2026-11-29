@@ -99,6 +99,20 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
+        <Title>Sezon arşivi</Title>
+        <Body muted>Her sezon sonunda (30 Haziran) sıralama otomatik arşivlenir. İsterseniz şu anki sıralamayı bu sezonun arşivi olarak hemen kaydedebilirsiniz (sonraki otomatik arşiv üzerine yazar).</Body>
+        <Button
+          variant="secondary"
+          title="Şu anki sıralamayı arşivle"
+          disabled={busy}
+          onPress={async () => {
+            if (await confirm('Sezonu arşivle', 'Şu anki sıralama bu sezonun arşivi olarak kaydedilsin mi? Sıralama değişmez.', 'Arşivle'))
+              run(() => call('admin_archive_season', {}), 'Sıralama arşivlendi.');
+          }}
+        />
+      </Card>
+
+      <Card>
         <Title>Güvenlik</Title>
         <Pressable style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: theme.primary, backgroundColor: settings.require_admin_mfa ? theme.primary : '#fff' }} />

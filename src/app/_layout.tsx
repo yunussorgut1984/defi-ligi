@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { RecoveryLinkHandler } from '@/components/RecoveryLinkHandler';
 import { Loading, theme } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { InboxProvider } from '@/lib/inbox';
@@ -48,6 +49,7 @@ function RootNavigator() {
       <Stack.Protected guard={!session}>
         <Stack.Screen name="giris" options={{ headerShown: false }} />
         <Stack.Screen name="kayit" options={{ title: 'Kayıt Ol' }} />
+        <Stack.Screen name="sifremi-unuttum" options={{ title: 'Şifremi Unuttum' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={pending}>
@@ -58,6 +60,8 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="skor/[id]" options={{ title: 'Skor Gir', presentation: 'modal' }} />
         <Stack.Screen name="bildirimler" options={{ title: 'Bildirimler' }} />
+        <Stack.Screen name="oyuncu/[id]" options={{ title: 'Oyuncu' }} />
+        <Stack.Screen name="sezonlar" options={{ title: 'Geçmiş Sezonlar' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={member && me?.role === 'admin'}>
@@ -67,6 +71,7 @@ function RootNavigator() {
       {/* Açılış yönlendirmesi (index.tsx) ve her durumda erişilebilen metin. */}
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="kvkk" options={{ title: 'Aydınlatma Metni' }} />
+      <Stack.Screen name="sifre-yenile" options={{ title: 'Yeni Şifre' }} />
     </Stack>
   );
 }
@@ -79,6 +84,7 @@ export default function RootLayout() {
           <InboxProvider>
             <StatusBar style="light" />
             <PushBridge />
+            <RecoveryLinkHandler />
             <RootNavigator />
           </InboxProvider>
         </LeagueProvider>

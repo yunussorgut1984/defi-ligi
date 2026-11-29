@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Badge, Body, Button, Card, ErrorText, Loading, theme, useConfirm } from '@/components/ui';
 import { call, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -98,7 +98,12 @@ export default function LadderScreen() {
           const isMe = p.id === me?.id;
           const canDefi = eligible.has(p.id);
           return (
-            <View style={[styles.row, isMe && styles.meRow, canDefi && styles.eligibleRow]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="Oyuncu profilini açar"
+              onPress={() => router.push({ pathname: '/oyuncu/[id]', params: { id: p.id } })}
+              style={[styles.row, isMe && styles.meRow, canDefi && styles.eligibleRow]}
+            >
               <Text style={styles.rank}>{p.rank}</Text>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={[styles.name, isMe && { fontWeight: '800' }]} numberOfLines={1}>
@@ -108,7 +113,7 @@ export default function LadderScreen() {
                 <StatusBadges player={p} inChallenge={locks.has(p.id)} />
               </View>
               {canDefi && <Button small title="Defi Et" loading={busyId === p.id} onPress={() => challenge(p)} />}
-            </View>
+            </Pressable>
           );
         }}
       />

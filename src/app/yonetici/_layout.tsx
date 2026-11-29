@@ -24,6 +24,8 @@ export default function AdminLayout() {
         <Stack.Screen name="yeni-defi" options={{ title: 'Defi Oluştur' }} />
         <Stack.Screen name="ayarlar" options={{ title: 'Lig Ayarları' }} />
         <Stack.Screen name="kayitlar" options={{ title: 'İşlem Kayıtları' }} />
+        <Stack.Screen name="duyuru" options={{ title: 'Duyurular' }} />
+        <Stack.Screen name="disa-aktar" options={{ title: "Excel'e Aktar" }} />
       </Stack>
     </MfaGate>
   );
