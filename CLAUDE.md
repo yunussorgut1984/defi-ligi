@@ -229,7 +229,10 @@ Sınırsız yetki, verinin bozulmasına izin vermek anlamına gelmez:
 - Ekranlar `src/app/` (Expo Router): oyuncu sekmeleri `(tabs)/`, yönetici ekranları `yonetici/` (tamamı `MfaGate` arkasında, iki aşamalı giriş zorunlu). Ortak bileşenler `src/components/`, veri ve API `src/lib/`. Sunucu çağrıları yalnızca `src/lib/api.ts` → `call()` ile.
 - Web önizlemesi (yalnızca geliştirme): `npx expo start --web`. Test kullanıcıları `scripts/seed-test.mjs` (yalnızca test ortamı).
 - `supabase/tests/` — veritabanı kural testleri (PGlite, gömülü Postgres; Docker gerekmez). `npm test` ile birlikte çalışır.
-- Ortamlar: `defi-test` (bağlı proje) ve `defi-canli`; proje ref'leri ve veritabanı şifreleri `.env` içinde (gizli, Git'e eklenmez).
+- Ortamlar: `defi-test` (bağlı proje) ve `defi-canli`; proje ref'leri ve veritabanı şifreleri `.secrets.env` içinde (gizli, Git'e eklenmez). `.env.local`: uygulamanın Supabase adresi ve publishable anahtarı (test ortamı; Git dışı).
+- **Auth ayarları (`supabase/config.jsonc`)**: `supabase config push` TÜM auth ayarlarını uzak projeye yazar. Önce `--remote` ile (onaysız) önizleyip farkı okuyun; yalnızca bilinçli değişiklikler kalmalı (e-posta doğrulaması ve TOTP MFA açık kalmalı). Ücretsiz planda Supabase e-posta servisiyle e-posta şablonu değiştirilemez (özel SMTP gerekir).
+- Sunucu fonksiyonları `supabase/functions/` (Deno; uygulama tsconfig'inden hariç). Yükleme: `npx supabase functions deploy <ad> --remote --use-api`. Mevcut: `delete-account` (hesap silme: oyuncu kaydı + Auth kullanıcısı).
+- Şifre sıfırlama: e-postadaki bağlantı `defiligi://sifre-yenile` (Expo Go'da `exp://…`) ile uygulamayı açar; `RecoveryLinkHandler` oturumu kurar. Bu adresler auth `additional_redirect_urls` içinde olmalı.
 - Migration yükleme: önce `npx supabase db push --remote --dry-run`, sonra `--yes` ile test ortamına. **Canlıya yalnızca kullanıcı onayıyla.**
 - `npx supabase db advisors --remote`: tek beklenen uyarı `authenticated_security_definer_function_executable` (RPC'ler bilinçli olarak çağrılabilir; yetki kontrolü fonksiyon içinde).
 
