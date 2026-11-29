@@ -93,10 +93,18 @@ describe('7.0 kayıt ve yönetici onayı', () => {
     await expect(rpc(db, `select public.admin_approve_player($1)`, [n.playerId])).rejects.toThrow('not_admin');
   });
 
-  it('yönetici iki aşamalı giriş yapmadan işlem yapamaz', async () => {
+  it('iki aşamalı giriş varsayılan olarak zorunlu değil; ayar açılırsa zorunlu olur', async () => {
     const n = await signUp(db, 'yeni@test.local', 'Yeni Oyuncu');
+    const m = await signUp(db, 'yeni2@test.local', 'Yeni Oyuncu 2');
     await actAs(db, L.admin.userId, 'aal1');
-    await expect(rpc(db, `select public.admin_approve_player($1)`, [n.playerId])).rejects.toThrow('not_admin');
+    await rpc(db, `select public.admin_approve_player($1)`, [n.playerId]);
+    expect(await statusOf(db, n.playerId)).toBe('aktif');
+
+    await rpc(db, `select public.admin_update_settings('{"require_admin_mfa": true}')`);
+    await expect(rpc(db, `select public.admin_approve_player($1)`, [m.playerId])).rejects.toThrow('not_admin');
+    await actAs(db, L.admin.userId, 'aal2');
+    await rpc(db, `select public.admin_approve_player($1)`, [m.playerId]);
+    expect(await statusOf(db, m.playerId)).toBe('aktif');
   });
 
   it('yöneticinin eklediği oyuncu aynı e-postayla kaydolunca hesabı o kayda bağlanır', async () => {

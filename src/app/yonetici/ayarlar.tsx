@@ -114,11 +114,29 @@ export default function SettingsScreen() {
 
       <Card>
         <Title>Güvenlik</Title>
-        <Pressable style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: theme.primary, backgroundColor: settings.require_admin_mfa ? theme.primary : '#fff' }} />
-          <Text style={{ color: theme.text, flex: 1 }}>Yöneticiler için iki aşamalı giriş zorunlu</Text>
-        </Pressable>
-        <Body muted>Güvenlik nedeniyle bu ayar uygulamadan kapatılamaz.</Body>
+        <Body>
+          Yöneticiler için iki aşamalı giriş (doğrulama uygulaması kodu): {settings.require_admin_mfa ? 'AÇIK' : 'kapalı'}.
+        </Body>
+        <Body muted>Kapalıyken yönetici hesaplarının güvenliği yalnızca şifreye bağlıdır; yöneticilerin güçlü şifre kullanması önerilir.</Body>
+        <Button
+          variant="secondary"
+          title={settings.require_admin_mfa ? 'İki aşamalı girişi kapat' : 'İki aşamalı girişi aç'}
+          disabled={busy}
+          onPress={async () => {
+            const on = !settings.require_admin_mfa;
+            if (
+              await confirm(
+                on ? 'İki aşamalı girişi aç' : 'İki aşamalı girişi kapat',
+                on
+                  ? 'Tüm yöneticiler, yönetici ekranlarına girerken doğrulama uygulamasındaki kodu girmek zorunda olacak (ilk girişte kurulum yapılır).'
+                  : 'Yönetici işlemleri yalnızca şifreyle yapılabilecek.',
+                'Onayla',
+                !on,
+              )
+            )
+              run(() => call('admin_update_settings', { p_changes: { require_admin_mfa: on } }), on ? 'İki aşamalı giriş açıldı.' : 'İki aşamalı giriş kapatıldı.');
+          }}
+        />
       </Card>
     </Screen>
   );

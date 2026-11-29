@@ -1,5 +1,5 @@
 /**
- * Yönetici ekranlarının kapısı: iki aşamalı giriş (TOTP) zorunlu (CLAUDE.md 7.5).
+ * Yönetici ekranlarının kapısı: lig ayarında açıksa iki aşamalı giriş (TOTP) istenir (CLAUDE.md 7.5; varsayılan kapalı).
  * - Doğrulama uygulaması kurulmamışsa: kurulum (gizli anahtar + uygulamada aç).
  * - Kuruluysa ve bu oturumda doğrulanmadıysa: 6 haneli kod sorulur.
  * Sunucu da her yönetici işleminde aal2 kontrol eder; bu ekran yalnızca kullanıcıyı yönlendirir.
@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Image, Linking, Platform, Text, View } from 'react-native';
 import { Body, Button, Card, ErrorText, Field, Loading, Screen, Title, theme } from '@/components/ui';
+import { useLeague } from '@/lib/league';
 import { supabase } from '@/lib/supabase';
 
 type State =
@@ -16,7 +17,15 @@ type State =
   | { kind: 'enroll' }
   | { kind: 'enrolling'; factorId: string; secret: string; uri: string; qr: string };
 
+/** Lig ayarında iki aşamalı giriş kapalıysa (varsayılan) doğrudan içeriği gösterir. */
 export function MfaGate({ children }: { children: ReactNode }) {
+  const { settings } = useLeague();
+  if (!settings) return <Loading />;
+  if (!settings.require_admin_mfa) return <>{children}</>;
+  return <RequiredMfaGate>{children}</RequiredMfaGate>;
+}
+
+function RequiredMfaGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);

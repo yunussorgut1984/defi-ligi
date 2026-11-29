@@ -192,7 +192,7 @@ Sınırsız yetki, verinin bozulmasına izin vermek anlamına gelmez:
 - **Özet ana ekran:** bekleyen kayıt başvuruları, şu an tatilde ve kırmızıda olan oyuncular, itirazlı maçlar, ceza onayı bekleyen maçlar, 24 saat içinde süresi dolacak teklif/maçlar — her biri sayaçlı ve tıklanınca ilgili işleme gider.
 - **Duyuru gönderme:** tüm oyunculara (veya seçili oyunculara) push bildirim + uygulama içi duyuru listesi.
 - **Sezon yönetimi:** sezonu kapat → son sıralama ve maçlar arşivlenir (salt okunur, geçmiş sezonlar görüntülenebilir); yeni sezon başlat (sıralama devam eder veya yönetici yeniden düzenler).
-- **İki aşamalı giriş (2FA):** `admin` rolündeki hesaplar için zorunlu (Supabase Auth MFA, TOTP — Google Authenticator vb.). 2FA doğrulanmamış oturumda yönetici işlemleri sunucuda reddedilir.
+- **İki aşamalı giriş (2FA):** **Varsayılan kapalı** (kullanıcı kararı: küçük yerel kulüp, kullanım kolaylığı). `league_settings.require_admin_mfa` ile Lig Ayarları'ndan açılabilir; açıkken yönetici işlemleri yalnızca TOTP ile doğrulanmış (aal2) oturumda sunucuda kabul edilir ve `MfaGate` kurulum/kod ekranını gösterir. Kapalıyken yönetici güvenliği şifreye bağlıdır.
 
 ### 7.6 Bildirimler (uygulanan)
 - Tüm bildirimler sunucuda oluşur (`notifications` tablosu; tetikleyiciler `private.on_challenge_change`, `on_player_change`, `on_rank_history`; hatırlatmalar `private.enqueue_reminders`). Uygulama içi liste: zil simgesi → `/bildirimler`.
@@ -226,7 +226,7 @@ Sınırsız yetki, verinin bozulmasına izin vermek anlamına gelmez:
 - `npm test` — kural testleri (Vitest). `npm run typecheck` — TypeScript kontrolü. İkisi de geçmeden iş bitmiş sayılmaz.
 - Saat hesapları `src/rules/time.ts` üzerinden yapılır (Türkiye sabit UTC+3); `new Date().getHours()` gibi cihaz saat dilimine bağlı kod yazılmaz.
 - `supabase/migrations/` — veritabanı şeması ve kural fonksiyonları (RPC). Kurallar hem `src/rules/` hem SQL'de vardır; **ikisi birlikte değiştirilir**.
-- Ekranlar `src/app/` (Expo Router): oyuncu sekmeleri `(tabs)/`, yönetici ekranları `yonetici/` (tamamı `MfaGate` arkasında, iki aşamalı giriş zorunlu). Ortak bileşenler `src/components/`, veri ve API `src/lib/`. Sunucu çağrıları yalnızca `src/lib/api.ts` → `call()` ile.
+- Ekranlar `src/app/` (Expo Router): oyuncu sekmeleri `(tabs)/`, yönetici ekranları `yonetici/` (`MfaGate` arkasında; iki aşamalı giriş yalnızca ayar açıksa istenir). Ortak bileşenler `src/components/`, veri ve API `src/lib/`. Sunucu çağrıları yalnızca `src/lib/api.ts` → `call()` ile.
 - Web önizlemesi (yalnızca geliştirme): `npx expo start --web`. Test kullanıcıları `scripts/seed-test.mjs` (yalnızca test ortamı).
 - `supabase/tests/` — veritabanı kural testleri (PGlite, gömülü Postgres; Docker gerekmez). `npm test` ile birlikte çalışır.
 - Ortamlar: `defi-test` (bağlı proje) ve `defi-canli`; proje ref'leri ve veritabanı şifreleri `.secrets.env` içinde (gizli, Git'e eklenmez). `.env.local`: uygulamanın Supabase adresi ve publishable anahtarı (test ortamı; Git dışı).
