@@ -1,16 +1,31 @@
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Loading, theme } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { InboxProvider } from '@/lib/inbox';
 import { LeagueProvider } from '@/lib/league';
+import { listenNotificationTaps, registerForPush } from '@/lib/notifications';
 import { RANKED } from '@/lib/types';
 
 // Web önizlemesi: sayfa dilini Türkçe işaretle (tarayıcının otomatik çevirisi metinleri bozuyordu).
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   document.documentElement.lang = 'tr';
   document.documentElement.setAttribute('translate', 'no');
+}
+
+/** Giriş yapan (onay bekleyen dahil) kullanıcı için telefon bildirimlerini kaydeder ve bildirime dokunulunca yönlendirir. */
+function PushBridge() {
+  const { me } = useAuth();
+  const playerId = me?.id;
+  useEffect(() => {
+    if (!playerId) return;
+    registerForPush();
+    return listenNotificationTaps();
+  }, [playerId]);
+  return null;
 }
 
 function RootNavigator() {
@@ -42,6 +57,7 @@ function RootNavigator() {
       <Stack.Protected guard={member}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="skor/[id]" options={{ title: 'Skor Gir', presentation: 'modal' }} />
+        <Stack.Screen name="bildirimler" options={{ title: 'Bildirimler' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={member && me?.role === 'admin'}>
@@ -60,8 +76,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <LeagueProvider>
-          <StatusBar style="light" />
-          <RootNavigator />
+          <InboxProvider>
+            <StatusBar style="light" />
+            <PushBridge />
+            <RootNavigator />
+          </InboxProvider>
         </LeagueProvider>
       </AuthProvider>
     </SafeAreaProvider>

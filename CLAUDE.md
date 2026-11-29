@@ -194,6 +194,13 @@ Sınırsız yetki, verinin bozulmasına izin vermek anlamına gelmez:
 - **Sezon yönetimi:** sezonu kapat → son sıralama ve maçlar arşivlenir (salt okunur, geçmiş sezonlar görüntülenebilir); yeni sezon başlat (sıralama devam eder veya yönetici yeniden düzenler).
 - **İki aşamalı giriş (2FA):** `admin` rolündeki hesaplar için zorunlu (Supabase Auth MFA, TOTP — Google Authenticator vb.). 2FA doğrulanmamış oturumda yönetici işlemleri sunucuda reddedilir.
 
+### 7.6 Bildirimler (uygulanan)
+- Tüm bildirimler sunucuda oluşur (`notifications` tablosu; tetikleyiciler `private.on_challenge_change`, `on_player_change`, `on_rank_history`; hatırlatmalar `private.enqueue_reminders`). Uygulama içi liste: zil simgesi → `/bildirimler`.
+- Telefona gönderim: her dakika `private.flush_push()` (pg_net → Expo Push API). Gönderilemeyen bildirim yine listede görünür.
+- Hatırlatmalar: cevap süresine 1 saat kala; maçın son gününden önceki gün 09:00; skor otomatik onayına 1 saat kala. `dedupe_key` ile her hatırlatma bir kez gider.
+- Defi sonucunda yalnızca iki oyuncuya bildirim gider; birer sıra kayan oyunculara gitmez. Yönetici sıra işlemlerinde etkilenen herkese gider (7.3).
+- Telefon push için EAS proje kimliği (`app.json` → `extra.eas.projectId`) ve geliştirme/yayın derlemesi gerekir; Expo Go'da push çalışmaz.
+
 ## 8. Altyapı, Yedekleme ve Dışa Aktarma
 - **Plan:** Geliştirme ve test süresince Supabase ücretsiz plan; **uygulama oyunculara açılmadan önce Pro plana geçilir** (kullanıcı kararı: teknik aksaklık olmamalı).
   - Pro planla: projenin uykuya geçmesi yok, otomatik günlük yedek, daha yüksek limitler.

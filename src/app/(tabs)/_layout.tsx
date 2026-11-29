@@ -1,8 +1,30 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
+import { Pressable, Text, View } from 'react-native';
 import { theme } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { useInbox } from '@/lib/inbox';
 import { useLeague } from '@/lib/league';
+
+function Bell() {
+  const { unread } = useInbox();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={unread > 0 ? `Bildirimler, ${unread} okunmamış` : 'Bildirimler'}
+      onPress={() => router.push('/bildirimler')}
+      style={{ paddingHorizontal: 16, paddingVertical: 6 }}
+    >
+      <Ionicons name="notifications" size={24} color="#fff" />
+      {unread > 0 && (
+        <View style={{ position: 'absolute', right: 8, top: 0, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: theme.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
+          <Text style={{ fontSize: 11, fontWeight: '800', color: theme.text }}>{unread > 9 ? '9+' : unread}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
 
 export default function TabsLayout() {
   const { me } = useAuth();
@@ -26,6 +48,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.muted,
         sceneStyle: { backgroundColor: theme.bg },
+        headerRight: () => <Bell />,
       }}
     >
       <Tabs.Screen

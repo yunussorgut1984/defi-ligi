@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { unregisterPush } from './notifications';
 import { supabase } from './supabase';
 import type { Player } from './types';
 
@@ -63,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       refreshMe: () => loadMe(session),
       signOut: async () => {
+        await unregisterPush();
         await supabase.auth.signOut();
       },
     }),

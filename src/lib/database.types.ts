@@ -334,6 +334,53 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          data: Json
+          dedupe_key: string | null
+          id: number
+          kind: string
+          player_id: string
+          push_sent_at: string | null
+          read_at: string | null
+          title: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          data?: Json
+          dedupe_key?: string | null
+          id?: never
+          kind: string
+          player_id: string
+          push_sent_at?: string | null
+          read_at?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          data?: Json
+          dedupe_key?: string | null
+          id?: never
+          kind?: string
+          player_id?: string
+          push_sent_at?: string | null
+          read_at?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       open_challenge_locks: {
         Row: {
           challenge_id: string
@@ -437,6 +484,35 @@ export type Database = {
           {
             foreignKeyName: "players_approved_by_fkey"
             columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_tokens: {
+        Row: {
+          platform: string | null
+          player_id: string
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          platform?: string | null
+          player_id: string
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          platform?: string | null
+          player_id?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_player_id_fkey"
+            columns: ["player_id"]
             isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
@@ -596,12 +672,17 @@ export type Database = {
       delete_my_account: { Args: never; Returns: undefined }
       enter_red: { Args: never; Returns: undefined }
       exit_red: { Args: never; Returns: undefined }
+      mark_notifications_read: { Args: never; Returns: undefined }
       opponent_contact: {
         Args: { p_challenge: string }
         Returns: {
           full_name: string
           phone: string
         }[]
+      }
+      register_push_token: {
+        Args: { p_platform: string; p_token: string }
+        Returns: undefined
       }
       respond_challenge: {
         Args: { p_accept: boolean; p_challenge: string }
@@ -613,6 +694,7 @@ export type Database = {
         Args: { p_challenge: string; p_sets: number[] }
         Returns: undefined
       }
+      unregister_push_token: { Args: { p_token: string }; Returns: undefined }
     }
     Enums: {
       absence_kind: "tatil" | "kirmizi"
