@@ -248,4 +248,4 @@ Kaynak: `supabase/migrations/`. Mevcut tablolar:
 - `open_challenge_locks` — oyuncu başına tek açık teklif (birincil anahtar = player_id).
 - `absences` (tatil / kırmızı), `rank_history`, `admin_log`, `consents`, `league_settings` (tek satır; tüm ayarlanabilir değerler).
 
-Ekranlarla birlikte eklenecek: `match_schedules` (maç planlama), `announcements` (duyurular), sezon arşivi, bildirim kuyruğu.
+- `notifications` (uygulama içi + push kuyruğu), `push_tokens`, `match_schedules` (maç planı), `announcements` (duyurular), `season_archives` + `season_rankings` (sezon sonu sıralaması; sezon arasına girildiğinde otomatik arşivlenir).
