@@ -219,6 +219,8 @@ Sınırsız yetki, verinin bozulmasına izin vermek anlamına gelmez:
 - `npm test` — kural testleri (Vitest). `npm run typecheck` — TypeScript kontrolü. İkisi de geçmeden iş bitmiş sayılmaz.
 - Saat hesapları `src/rules/time.ts` üzerinden yapılır (Türkiye sabit UTC+3); `new Date().getHours()` gibi cihaz saat dilimine bağlı kod yazılmaz.
 - `supabase/migrations/` — veritabanı şeması ve kural fonksiyonları (RPC). Kurallar hem `src/rules/` hem SQL'de vardır; **ikisi birlikte değiştirilir**.
+- Ekranlar `src/app/` (Expo Router): oyuncu sekmeleri `(tabs)/`, yönetici ekranları `yonetici/` (tamamı `MfaGate` arkasında, iki aşamalı giriş zorunlu). Ortak bileşenler `src/components/`, veri ve API `src/lib/`. Sunucu çağrıları yalnızca `src/lib/api.ts` → `call()` ile.
+- Web önizlemesi (yalnızca geliştirme): `npx expo start --web`. Test kullanıcıları `scripts/seed-test.mjs` (yalnızca test ortamı).
 - `supabase/tests/` — veritabanı kural testleri (PGlite, gömülü Postgres; Docker gerekmez). `npm test` ile birlikte çalışır.
 - Ortamlar: `defi-test` (bağlı proje) ve `defi-canli`; proje ref'leri ve veritabanı şifreleri `.env` içinde (gizli, Git'e eklenmez).
 - Migration yükleme: önce `npx supabase db push --remote --dry-run`, sonra `--yes` ile test ortamına. **Canlıya yalnızca kullanıcı onayıyla.**

@@ -44,6 +44,10 @@ function RootNavigator() {
         <Stack.Screen name="skor/[id]" options={{ title: 'Skor Gir', presentation: 'modal' }} />
       </Stack.Protected>
 
+      <Stack.Protected guard={member && me?.role === 'admin'}>
+        <Stack.Screen name="yonetici" options={{ headerShown: false }} />
+      </Stack.Protected>
+
       {/* Açılış yönlendirmesi (index.tsx) ve her durumda erişilebilen metin. */}
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="kvkk" options={{ title: 'Aydınlatma Metni' }} />

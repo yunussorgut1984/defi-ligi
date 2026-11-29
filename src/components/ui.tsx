@@ -62,7 +62,7 @@ export function Button({
   small,
 }: {
   title: string;
-  onPress: () => void | Promise<void>;
+  onPress: () => unknown;
   variant?: Variant;
   disabled?: boolean;
   loading?: boolean;
