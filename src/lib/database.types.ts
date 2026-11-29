@@ -140,6 +140,41 @@ export type Database = {
           },
         ]
       }
+      announcements: {
+        Row: {
+          admin_id: string | null
+          body: string
+          created_at: string
+          id: number
+          recipients: number
+          title: string
+        }
+        Insert: {
+          admin_id?: string | null
+          body: string
+          created_at?: string
+          id?: never
+          recipients?: number
+          title: string
+        }
+        Update: {
+          admin_id?: string | null
+          body?: string
+          created_at?: string
+          id?: never
+          recipients?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenges: {
         Row: {
           accepted_at: string | null
@@ -333,6 +368,48 @@ export type Database = {
           vacations_per_season?: number
         }
         Relationships: []
+      }
+      match_schedules: {
+        Row: {
+          challenge_id: string
+          court: string | null
+          proposed_by: string
+          starts_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          challenge_id: string
+          court?: string | null
+          proposed_by: string
+          starts_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          challenge_id?: string
+          court?: string | null
+          proposed_by?: string
+          starts_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_schedules_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: true
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_schedules_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -574,11 +651,83 @@ export type Database = {
           },
         ]
       }
+      season_archives: {
+        Row: {
+          archived_at: string
+          archived_by: string | null
+          season_start_year: number
+        }
+        Insert: {
+          archived_at?: string
+          archived_by?: string | null
+          season_start_year: number
+        }
+        Update: {
+          archived_at?: string
+          archived_by?: string | null
+          season_start_year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_archives_archived_by_fkey"
+            columns: ["archived_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      season_rankings: {
+        Row: {
+          full_name: string
+          losses: number
+          player_id: string | null
+          rank: number
+          season_start_year: number
+          status: string
+          wins: number
+        }
+        Insert: {
+          full_name: string
+          losses?: number
+          player_id?: string | null
+          rank: number
+          season_start_year: number
+          status: string
+          wins?: number
+        }
+        Update: {
+          full_name?: string
+          losses?: number
+          player_id?: string | null
+          rank?: number
+          season_start_year?: number
+          status?: string
+          wins?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_rankings_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "season_rankings_season_start_year_fkey"
+            columns: ["season_start_year"]
+            isOneToOne: false
+            referencedRelation: "season_archives"
+            referencedColumns: ["season_start_year"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      accept_match_time: { Args: { p_challenge: string }; Returns: undefined }
       admin_add_player: {
         Args: {
           p_email?: string
@@ -588,10 +737,15 @@ export type Database = {
         }
         Returns: string
       }
+      admin_announce: {
+        Args: { p_body: string; p_title: string }
+        Returns: number
+      }
       admin_approve_player: {
         Args: { p_player: string; p_rank?: number }
         Returns: undefined
       }
+      admin_archive_season: { Args: { p_year?: number }; Returns: undefined }
       admin_cancel_challenge: {
         Args: { p_challenge: string; p_note?: string }
         Returns: undefined
@@ -679,6 +833,10 @@ export type Database = {
           full_name: string
           phone: string
         }[]
+      }
+      propose_match_time: {
+        Args: { p_challenge: string; p_court?: string; p_starts_at: string }
+        Returns: undefined
       }
       register_push_token: {
         Args: { p_platform: string; p_token: string }
