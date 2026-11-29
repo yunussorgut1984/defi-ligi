@@ -5,7 +5,7 @@
  * Sunucu da her yönetici işleminde aal2 kontrol eder; bu ekran yalnızca kullanıcıyı yönlendirir.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Image, Linking, Platform, Text, View } from 'react-native';
 import { Body, Button, Card, ErrorText, Field, Loading, Screen, Title, theme } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 
@@ -14,7 +14,7 @@ type State =
   | { kind: 'ok' }
   | { kind: 'verify'; factorId: string }
   | { kind: 'enroll' }
-  | { kind: 'enrolling'; factorId: string; secret: string; uri: string };
+  | { kind: 'enrolling'; factorId: string; secret: string; uri: string; qr: string };
 
 export function MfaGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
@@ -45,7 +45,7 @@ export function MfaGate({ children }: { children: ReactNode }) {
     const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Defi Ligi ${Date.now()}` });
     setBusy(false);
     if (e || !data) return setError('Kurulum başlatılamadı. Lütfen tekrar deneyin.');
-    setState({ kind: 'enrolling', factorId: data.id, secret: data.totp.secret, uri: data.totp.uri });
+    setState({ kind: 'enrolling', factorId: data.id, secret: data.totp.secret, uri: data.totp.uri, qr: data.totp.qr_code });
   }
 
   async function verify(factorId: string) {
@@ -81,8 +81,15 @@ export function MfaGate({ children }: { children: ReactNode }) {
       {state.kind === 'enrolling' && (
         <Card>
           <Body>1. Doğrulama uygulamasına Defi Ligi hesabını ekleyin:</Body>
-          <Button variant="secondary" title="Doğrulama uygulamasında aç" onPress={() => Linking.openURL(state.uri)} />
-          <Body muted>Açılmazsa uygulamada "kurulum anahtarı gir" seçeneğine şu anahtarı yazın:</Body>
+          {Platform.OS === 'web' ? (
+            // Bilgisayarda: telefondaki doğrulama uygulamasıyla bu QR kodunu okutun
+            <Image source={{ uri: state.qr }} style={{ width: 200, height: 200, alignSelf: 'center', backgroundColor: '#fff' }} accessibilityLabel="Doğrulama QR kodu" />
+          ) : (
+            <Button variant="secondary" title="Doğrulama uygulamasında aç" onPress={() => Linking.openURL(state.uri)} />
+          )}
+          <Body muted>
+            {Platform.OS === 'web' ? 'Okutamazsanız' : 'Açılmazsa'} uygulamada "kurulum anahtarı gir" seçeneğine şu anahtarı yazın:
+          </Body>
           <Text selectable style={{ fontFamily: 'monospace', fontSize: 16, color: theme.text, letterSpacing: 1 }}>
             {state.secret}
           </Text>
