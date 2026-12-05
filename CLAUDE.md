@@ -200,6 +200,7 @@ Sınırsız yetki, verinin bozulmasına izin vermek anlamına gelmez:
 - Hatırlatmalar: cevap süresine 1 saat kala; maçın son gününden önceki gün 09:00; skor otomatik onayına 1 saat kala. `dedupe_key` ile her hatırlatma bir kez gider.
 - Defi sonucunda yalnızca iki oyuncuya bildirim gider; birer sıra kayan oyunculara gitmez. Yönetici sıra işlemlerinde etkilenen herkese gider (7.3).
 - Telefon push için EAS proje kimliği (`app.json` → `extra.eas.projectId`) ve geliştirme/yayın derlemesi gerekir; Expo Go'da push çalışmaz.
+- Android push: Firebase projesi `defi-ligi`; `google-services.json` depoda (`app.json` → `android.googleServicesFile`). FCM V1 hizmet hesabı anahtarı yalnızca Expo kimlik bilgilerinde (expo.dev → Credentials); anahtar dosyası Git'e eklenmez. Android test sürümü: `npx eas-cli build --profile preview --platform android` (Aralık 2026'da telefonda push doğrulandı).
 
 ## 8. Altyapı, Yedekleme ve Dışa Aktarma
 - **Plan:** Geliştirme ve test süresince Supabase ücretsiz plan; **uygulama oyunculara açılmadan önce Pro plana geçilir** (kullanıcı kararı: teknik aksaklık olmamalı).

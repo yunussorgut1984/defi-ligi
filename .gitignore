@@ -52,3 +52,6 @@ yarn-error.*
 supabase/.temp/
 supabase/.branches/
 .secrets.env
+
+# Firebase hizmet hesabı anahtarı (gizli; yalnızca Expo kimlik bilgilerine yüklenir)
+*firebase-adminsdk*.json

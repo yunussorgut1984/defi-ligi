@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "288595855888",
+    "project_id": "defi-ligi-5aad0",
+    "storage_bucket": "defi-ligi-5aad0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:288595855888:android:ffca741b38f6e708d89895",
+        "android_client_info": {
+          "package_name": "com.defiligi.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO_LjBqgpZpyeAYM3LMAXvZ2Yfyjipb9M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
