@@ -55,3 +55,7 @@ supabase/.branches/
 
 # Firebase hizmet hesabı anahtarı (gizli; yalnızca Expo kimlik bilgilerine yüklenir)
 *firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+*fcm*.json
+defi-ligi-*.json

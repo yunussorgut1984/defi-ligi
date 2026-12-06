@@ -10,7 +10,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
-import { supabase } from './supabase';
+import { call } from './api';
 
 let currentToken: string | null = null;
 
@@ -30,8 +30,13 @@ function projectId(): string | undefined {
   return (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ?? Constants.easConfig?.projectId;
 }
 
-/** İzin ister ve bu cihazın bildirim anahtarını sunucuya kaydeder. Desteklenmiyorsa sessizce geçer. */
-export async function registerForPush(): Promise<'ok' | 'denied' | 'unsupported'> {
+export type PushResult = 'ok' | 'denied' | 'unsupported' | 'error';
+
+/**
+ * İzin ister ve bu cihazın bildirim anahtarını sunucuya kaydeder. Desteklenmiyorsa sessizce geçer.
+ * 'error': anahtar alındı ama sunucuya kaydedilemedi (ör. ağ hatası, oturum süresi dolmuş) — tekrar denenebilir.
+ */
+export async function registerForPush(): Promise<PushResult> {
   if (Platform.OS === 'web' || !Device.isDevice) return 'unsupported';
   const id = projectId();
   if (!id) return 'unsupported';
@@ -46,8 +51,12 @@ export async function registerForPush(): Promise<'ok' | 'denied' | 'unsupported'
     if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
     if (status !== 'granted') return 'denied';
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
+    try {
+      await call('register_push_token', { p_token: token, p_platform: Platform.OS });
+    } catch {
+      return 'error';
+    }
     currentToken = token;
-    await supabase.rpc('register_push_token', { p_token: token, p_platform: Platform.OS });
     return 'ok';
   } catch {
     return 'unsupported';
@@ -58,7 +67,7 @@ export async function registerForPush(): Promise<'ok' | 'denied' | 'unsupported'
 export async function unregisterPush() {
   if (!currentToken) return;
   try {
-    await supabase.rpc('unregister_push_token', { p_token: currentToken });
+    await call('unregister_push_token', { p_token: currentToken });
   } catch {
     // ağ hatası: anahtar bir sonraki girişte başka hesaba taşınır
   }
