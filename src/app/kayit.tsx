@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Body, Button, Card, ErrorText, Field, Screen, Title, theme } from '@/components/ui';
 import { KVKK_VERSION } from '@/lib/kvkk';
+import { EMAIL_CONFIRMED_URL } from '@/lib/links';
 import { supabase } from '@/lib/supabase';
 
 export default function SignUpScreen() {
@@ -22,7 +23,11 @@ export default function SignUpScreen() {
     const { error: e } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { full_name: fullName.trim(), phone: phone.trim(), kvkk_version: KVKK_VERSION } },
+      options: {
+        data: { full_name: fullName.trim(), phone: phone.trim(), kvkk_version: KVKK_VERSION },
+        // Doğrulamadan sonra "Hesabınız doğrulandı" sayfası açılır (docs/dogrulandi.html)
+        emailRedirectTo: EMAIL_CONFIRMED_URL,
+      },
     });
     setBusy(false);
     if (e) {

@@ -57,9 +57,9 @@
       // Configure one of the supported pooler modes: `transaction`, `session`.
       "pool_mode": "transaction",
       // How many server connections to allow per user/database pair.
-      "default_pool_size": 20,
+      "default_pool_size": 15,
       // Maximum number of client connections allowed.
-      "max_client_conn": 100
+      "max_client_conn": 200
     },
 
     // "vault": {
@@ -186,11 +186,17 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://localhost:8081",
+    // Defi Ligi: e-posta doğrulama dönüş sayfası (GitHub Pages, docs/dogrulandi.html; src/lib/links.ts).
+    "site_url": "https://yunussorgut1984.github.io/defi-ligi/dogrulandi.html",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["defiligi://**", "exp://**"],
+    "additional_redirect_urls": [
+      "defiligi://**",
+      "exp://**",
+      "https://yunussorgut1984.github.io/defi-ligi/**",
+      "http://localhost:8081/**"
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.

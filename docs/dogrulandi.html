@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+  E-posta doğrulama dönüş sayfası (GitHub Pages: docs/).
+  Supabase doğrulama bağlantısı hesabı doğruladıktan sonra buraya yönlendirir:
+    başarılı: …/dogrulandi.html#access_token=…&type=signup
+    hatalı:   …/dogrulandi.html#error=…&error_code=otp_expired&error_description=…
+  Adres çubuğundaki oturum bilgisi hiçbir yere gönderilmez; sayfa açılır açılmaz adresten silinir.
+  Dış script/font/analitik yok.
+-->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Defi Ligi – E-posta doğrulama</title>
+  <style>
+    :root { --bg:#F4F6F2; --card:#fff; --text:#16211B; --muted:#5E6B63; --border:#DDE3DC; --primary:#1F6F43; --accent:#C9E265; --danger:#B3261E; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+           background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { width:100%; max-width:420px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px 24px; text-align:center; }
+    .icon { width:64px; height:64px; margin:0 auto 12px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+            font-size:34px; font-weight:800; color:#fff; background:var(--primary); }
+    .icon.err { background:var(--danger); }
+    h1 { font-size:22px; margin:0 0 8px; }
+    p { margin:0 0 12px; }
+    .muted { color:var(--muted); font-size:14px; }
+    a.btn { display:inline-block; margin-top:8px; padding:12px 20px; border-radius:10px; background:var(--primary); color:#fff;
+            text-decoration:none; font-weight:600; }
+    .brand { margin-top:20px; font-size:13px; color:var(--muted); }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="ok">
+      <div class="icon" aria-hidden="true">✓</div>
+      <h1>E-posta adresiniz doğrulandı</h1>
+      <p>Şimdi Defi Ligi uygulamasına dönüp e-posta adresiniz ve şifrenizle giriş yapabilirsiniz.</p>
+      <p class="muted">Giriş yaptıktan sonra hesabınız yönetici onayına gider; onaylanınca sıralamaya eklenirsiniz.</p>
+      <a class="btn" href="defiligi://giris" id="open">Uygulamayı aç</a>
+      <p class="muted" style="margin-top:12px">Düğme çalışmazsa uygulamayı telefonunuzdan kendiniz açın. Bu sayfayı kapatabilirsiniz.</p>
+    </section>
+
+    <section id="err" hidden>
+      <div class="icon err" aria-hidden="true">!</div>
+      <h1 id="err-title">Bağlantı geçersiz</h1>
+      <p id="err-text">Bu doğrulama bağlantısı artık geçerli değil.</p>
+      <p class="muted">Hesabınızı zaten doğruladıysanız uygulamadan giriş yapmayı deneyin. Giriş yapamıyorsanız lig yönetimine başvurun.</p>
+    </section>
+
+    <div class="brand">Defi Ligi · Tenis merdiven ligi</div>
+  </main>
+
+  <script>
+    (function () {
+      var raw = (location.hash || '').replace(/^#/, '') || (location.search || '').replace(/^\?/, '');
+      var p = {};
+      raw.split('&').forEach(function (kv) {
+        if (!kv) return;
+        var i = kv.indexOf('=');
+        var k = i < 0 ? kv : kv.slice(0, i);
+        var v = i < 0 ? '' : kv.slice(i + 1);
+        try { p[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { p[k] = v; }
+      });
+
+      // Oturum bilgisini adres çubuğundan ve tarayıcı geçmişinden sil.
+      if (raw && history.replaceState) history.replaceState(null, '', location.pathname);
+
+      if (p.error || p.error_code) {
+        document.getElementById('ok').hidden = true;
+        document.getElementById('err').hidden = false;
+        if (p.error_code === 'otp_expired') {
+          document.getElementById('err-title').textContent = 'Bağlantının süresi dolmuş';
+          document.getElementById('err-text').textContent =
+            'Bu doğrulama bağlantısının süresi dolmuş ya da daha önce kullanılmış.';
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
