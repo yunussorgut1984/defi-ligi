@@ -187,9 +187,12 @@ Sınırsız yetki, verinin bozulmasına izin vermek anlamına gelmez:
   - Planlanan maçtan 2 saat önce hatırlatma.
 - **Kurallar sayfası:** Lig kuralları uygulama içinde okunabilir; metni yönetici panelden düzenler.
 - **İstatistik:** oyuncu profilinde galibiyet/mağlubiyet, galibiyet yüzdesi, en yüksek sıra, sıra geçmişi grafiği; iki oyuncu arası karşılaşma geçmişi (head-to-head).
+- **Form ve rozetler (uygulandı):** oyuncu profilinde son 5 maç (G/M), set/oyun sayıları, seriler ve rozetler. "İlk 10" ve "Zirve" rozetleri yalnızca defi kazanarak ulaşılan sıradan verilir (yönetici yerleştirmesi sayılmaz). Hesaplar `src/lib/stats.ts` (testleri `src/lib/__tests__/`); yalnızca gösterimdir, sıralamayı etkilemez, sunucuda karşılığı yoktur.
+- **Lig akışı (uygulandı):** "Akış" sekmesi: son 50 sonuçlanan defi, lige katılanlar ve bu ayın en çok yükselen 3 oyuncusu (Türkiye saatiyle ay başından beri).
 
 ### 7.5 Ek Yönetici Özellikleri
 - **Özet ana ekran:** bekleyen kayıt başvuruları, şu an tatilde ve kırmızıda olan oyuncular, itirazlı maçlar, ceza onayı bekleyen maçlar, 24 saat içinde süresi dolacak teklif/maçlar — her biri sayaçlı ve tıklanınca ilgili işleme gider.
+- **Lig istatistikleri (uygulandı):** `yonetici/istatistik`: sezonun sonuçlanan defileri, sonuç türleri (hükmen / çifte hükmen oranı), aylık maç sayısı, en aktif oyuncular, sezonda hiç maç yapmayanlar, ayın en çok yükselen/düşenleri.
 - **Duyuru gönderme:** tüm oyunculara (veya seçili oyunculara) push bildirim + uygulama içi duyuru listesi.
 - **Sezon yönetimi:** sezonu kapat → son sıralama ve maçlar arşivlenir (salt okunur, geçmiş sezonlar görüntülenebilir); yeni sezon başlat (sıralama devam eder veya yönetici yeniden düzenler).
 - **İki aşamalı giriş (2FA):** **Varsayılan kapalı** (kullanıcı kararı: küçük yerel kulüp, kullanım kolaylığı). `league_settings.require_admin_mfa` ile Lig Ayarları'ndan açılabilir; açıkken yönetici işlemleri yalnızca TOTP ile doğrulanmış (aal2) oturumda sunucuda kabul edilir ve `MfaGate` kurulum/kod ekranını gösterir. Kapalıyken yönetici güvenliği şifreye bağlıdır.

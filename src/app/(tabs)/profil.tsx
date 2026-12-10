@@ -101,6 +101,11 @@ export default function ProfileScreen() {
             {stats.best ? ` · En iyi sıra: ${stats.best}.` : ''}
           </Body>
         )}
+        <Button
+          variant="secondary"
+          title="İstatistiklerim ve rozetlerim"
+          onPress={() => router.push({ pathname: '/oyuncu/[id]', params: { id: me.id } })}
+        />
       </Card>
 
       <ErrorText message={error} />

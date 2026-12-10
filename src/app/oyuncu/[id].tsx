@@ -1,13 +1,15 @@
-/** Oyuncu profili: istatistik, en iyi sıra, karşılaşma geçmişi (head-to-head) ve son maçlar (CLAUDE.md 7.4). */
+/** Oyuncu profili: form, istatistik, rozetler, karşılaşma geçmişi (head-to-head) ve son maçlar (CLAUDE.md 7.4). */
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { BadgeGrid, FormChips, StatBox } from '@/components/Stats';
 import { Badge, Body, Card, Loading, Screen, Title, theme } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { formatDate, formatSets } from '@/lib/format';
 import { useLeague } from '@/lib/league';
+import { earnedBadges, playerStats, recentForm } from '@/lib/stats';
 import { supabase } from '@/lib/supabase';
-import type { Challenge } from '@/lib/types';
+import type { Challenge, RankHistory } from '@/lib/types';
 
 export default function PlayerProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,7 +17,7 @@ export default function PlayerProfileScreen() {
   const { byId } = useLeague();
   const p = byId.get(id);
   const [matches, setMatches] = useState<Challenge[] | null>(null);
-  const [best, setBest] = useState<number | null>(null);
+  const [history, setHistory] = useState<RankHistory[]>([]);
 
   useEffect(() => {
     if (!id) return;
@@ -25,29 +27,37 @@ export default function PlayerProfileScreen() {
       .or(`challenger_id.eq.${id},defender_id.eq.${id}`)
       .eq('status', 'tamamlandi')
       .order('resolved_at', { ascending: false })
-      .limit(200)
+      .limit(500)
       .then(({ data }) => setMatches(data ?? []));
     supabase
       .from('rank_history')
-      .select('new_rank')
+      .select('*')
       .eq('player_id', id)
-      .not('new_rank', 'is', null)
-      .order('new_rank', { ascending: true })
-      .limit(1)
-      .then(({ data }) => setBest(data?.[0]?.new_rank ?? null));
+      .order('created_at', { ascending: false })
+      .limit(1000)
+      .then(({ data }) => setHistory(data ?? []));
   }, [id]);
 
-  if (!p || matches === null) return <Loading />;
+  const stats = useMemo(() => (matches && p ? playerStats(matches, p.id) : null), [matches, p]);
+  const form = useMemo(() => (matches && p ? recentForm(matches, p.id) : []), [matches, p]);
+  const badges = useMemo(() => (matches && p ? earnedBadges(matches, history, p.id) : new Set<string>()), [matches, history, p]);
+  const best = useMemo(() => {
+    const ranks = history.filter((h) => h.new_rank !== null).map((h) => h.new_rank as number);
+    if (p?.rank != null) ranks.push(p.rank);
+    return ranks.length ? Math.min(...ranks) : null;
+  }, [history, p]);
 
-  const wins = matches.filter((m) => m.winner_id === p.id).length;
-  const losses = matches.length - wins;
-  const pct = matches.length ? Math.round((wins / matches.length) * 100) : null;
-  const h2h = me && me.id !== p.id ? matches.filter((m) => m.challenger_id === me.id || m.defender_id === me.id) : [];
+  if (!p || matches === null || !stats) return <Loading />;
+
+  const isMe = me?.id === p.id;
+  const h2h = me && !isMe ? matches.filter((m) => m.challenger_id === me.id || m.defender_id === me.id) : [];
   const h2hWins = h2h.filter((m) => m.winner_id === me?.id).length;
+  const streak =
+    stats.currentStreak > 1 ? `${stats.currentStreak} maçtır kazanıyor 🔥` : stats.currentStreak < -1 ? `Son ${-stats.currentStreak} maçı kaybetti` : null;
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: p.full_name }} />
+      <Stack.Screen options={{ title: isMe ? 'İstatistiklerim' : p.full_name }} />
       <Card>
         <Title>{p.full_name}</Title>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
@@ -55,14 +65,31 @@ export default function PlayerProfileScreen() {
           {p.status === 'tatilde' && <Badge text="Tatilde" color={theme.info} />}
           {p.status === 'kirmizi' && <Badge text="Kırmızı" color={theme.red} />}
         </View>
-        <Body>
-          Galibiyet: {wins} · Mağlubiyet: {losses}
-          {pct !== null ? ` · %${pct}` : ''}
-        </Body>
-        {(best ?? p.rank) !== null && <Body muted>En iyi sıra: {Math.min(best ?? Infinity, p.rank ?? Infinity)}.</Body>}
+        <Body muted>Son maçlar (en yeni solda)</Body>
+        <FormChips form={form} />
+        {streak && <Body>{streak}</Body>}
       </Card>
 
-      {me && me.id !== p.id && (
+      <Card>
+        <Title>İstatistik</Title>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <StatBox value={stats.played} label="Maç" />
+          <StatBox value={`${stats.wins}-${stats.losses}`} label="Galibiyet-Mağlubiyet" />
+          <StatBox value={stats.winPct === null ? '—' : `%${stats.winPct}`} label="Galibiyet oranı" />
+          <StatBox value={`${stats.setsWon}-${stats.setsLost}`} label="Set" />
+          <StatBox value={`${stats.gamesWon}-${stats.gamesLost}`} label="Oyun" />
+          <StatBox value={best === null ? '—' : `${best}.`} label="En iyi sıra" />
+        </View>
+        {stats.longestWinStreak > 1 && <Body muted>En uzun galibiyet serisi: {stats.longestWinStreak} maç</Body>}
+        <Body muted>Set ve oyun sayıları skoru girilen maçlardan hesaplanır; hükmen sonuçlar yalnızca galibiyet-mağlubiyete sayılır.</Body>
+      </Card>
+
+      <Card>
+        <Title>Rozetler ({badges.size})</Title>
+        <BadgeGrid earned={badges} showLocked={isMe} />
+      </Card>
+
+      {me && !isMe && (
         <Card>
           <Title>Aranızdaki maçlar</Title>
           {h2h.length === 0 ? (

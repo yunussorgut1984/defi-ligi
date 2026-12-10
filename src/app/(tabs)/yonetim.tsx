@@ -71,6 +71,7 @@ function Dashboard() {
       <Button variant="secondary" title="Oyuncular ve sıralama" onPress={() => router.push('/yonetici/oyuncular')} />
       <Button variant="secondary" title="Yeni oyuncu ekle" onPress={() => router.push('/yonetici/yeni-oyuncu')} />
       <Button variant="secondary" title="Defiler ve maçlar" onPress={() => router.push('/yonetici/defiler')} />
+      <Button variant="secondary" title="Lig istatistikleri" onPress={() => router.push('/yonetici/istatistik')} />
       <Button variant="secondary" title="Duyuru gönder" onPress={() => router.push('/yonetici/duyuru')} />
       <Button variant="secondary" title="Excel'e aktar" onPress={() => router.push('/yonetici/disa-aktar')} />
       <Button variant="secondary" title="Lig ayarları" onPress={() => router.push('/yonetici/ayarlar')} />

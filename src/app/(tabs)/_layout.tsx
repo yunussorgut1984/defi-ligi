@@ -59,6 +59,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="akis"
+        options={{
+          title: 'Akış',
+          tabBarIcon: ({ color, size }) => <Ionicons name="newspaper" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
         name="defilerim"
         options={{
           title: 'Defilerim',
