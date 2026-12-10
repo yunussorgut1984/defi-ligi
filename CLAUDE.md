@@ -162,6 +162,7 @@ Yönetici tüm kuralların üstündedir; hiçbir lig kuralı (10 sıra sınırı
 - **Kayıt başvuruları:** onay bekleyen kayıtları listele, onayla (sırasını seçerek) veya reddet.
 - **Oyuncu yönetimi:** oyuncuyu doğrudan kendisi ekle (kayıt beklemeden, davet e-postası gider), düzenle (ad, e-posta, telefon), sil, pasif/aktif yap, şifre sıfırlama bağlantısı gönder. Silinen/pasif yapılan oyuncunun açık teklifleri iptal edilir ve alttaki oyuncular boşluğu kapatmak için birer sıra yukarı kayar.
 - **Sıralama yönetimi:** herhangi bir oyuncuyu istediği sıraya taşı (sürükle-bırak veya sıra numarası gir); iki oyuncunun yerini değiştir; toplu sıralama içe aktar (CSV/Excel).
+  - **Toplu içe aktarma (uygulandı):** `yonetici/ice-aktar` — Excel'den kopyalanan tablo (veya CSV metni) yapıştırılır; `src/lib/importRanking.ts` okur, `admin_import_ranking(p_rows, p_dry_run)` önce önizler (yazmaz), onayla tek transaction'da uygular. Eşleştirme: e-posta, yoksa tam ad (birden fazla aynı ad → hata). Listedekiler 1..N, listede olmayan sıralı oyuncular mevcut sırasıyla altta kalır (kimse çıkarılmaz). Ligde olmayan eşleşen oyuncu aktif olur; eşleşmeyene yeni oyuncu açılır (aynı e-postayla kaydolunca bağlanır). `rank_history` nedeni `yonetici_ice_aktar`, `admin_log` eylemi `toplu_siralama`.
 - **Teklif yönetimi:** her iki oyuncu adına teklif oluştur, kabul et, reddet, iptal et; süreleri uzat/kısalt.
 - **Maç yönetimi:** skor gir, düzenle, sil; itirazları karara bağla; hükmen sonuç ver veya geri al.
 - **Ceza yönetimi:** 6.5 kapsamındaki 10 sıra cezalarını onayla / reddet; elle ceza ver.

@@ -737,6 +737,10 @@ export type Database = {
         }
         Returns: string
       }
+      admin_import_ranking: {
+        Args: { p_dry_run?: boolean; p_note?: string; p_rows: Json }
+        Returns: Json
+      }
       admin_announce: {
         Args: { p_body: string; p_title: string }
         Returns: number

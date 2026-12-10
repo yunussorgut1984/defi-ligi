@@ -27,6 +27,7 @@ export default function AdminLayout() {
         <Stack.Screen name="duyuru" options={{ title: 'Duyurular' }} />
         <Stack.Screen name="disa-aktar" options={{ title: "Excel'e Aktar" }} />
         <Stack.Screen name="istatistik" options={{ title: 'Lig İstatistikleri' }} />
+        <Stack.Screen name="ice-aktar" options={{ title: 'Sıralama Yükle' }} />
       </Stack>
     </MfaGate>
   );
